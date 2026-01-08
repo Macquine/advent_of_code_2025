@@ -31,7 +31,7 @@ def find_non_overlapping_ranges(ranges) -> list[range]:
             return find_non_overlapping_ranges(ranges[0 : index+1] + ranges[index+2:])
         elif next_range.start > current_range.stop: # next range is completely outside of the current range, no modification needed
             continue
-        elif next_range.start < current_range.stop: # partially overlapping, combine ranges
+        elif next_range.start <= current_range.stop: # partially overlapping, combine ranges
             new_range = range(ranges[index].start, ranges[index+1].stop)
             return find_non_overlapping_ranges(ranges[:index] + [new_range] + ranges[index+2:])
 
@@ -46,6 +46,8 @@ def get_number_of_fresh_ingredients(ranges: list[range]) -> int:
     # need to find overlapping ranges first
     total_of_fresh_ingredients = 0
     for rng in non_overlapping_ranges:
+        if rng.stop < rng.start:
+            raise ValueError("Range stop should be bigger than range start")
         range_size = rng.stop - rng.start
         total_of_fresh_ingredients += range_size
 
