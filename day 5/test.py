@@ -1,6 +1,6 @@
 from main import (get_number_of_fresh_ingredients,
                   get_fresh_ingredients_in_stock,
-                  find_non_overlapping_ranges
+                  _find_non_overlapping_ranges
                   )
 
 ingredients = [
@@ -32,19 +32,18 @@ ranges = [
     range(12, 19)
 ]
 ranges = sorted(ranges, key=lambda r: r.start)
-non_overlapping = find_non_overlapping_ranges(ranges)
-print(non_overlapping)
+non_overlapping = _find_non_overlapping_ranges(ranges)
 assert non_overlapping == [
     range(3, 6),
     range(10, 21)
 ]
 
-ranges= [
+ranges = [
     range(1, 20),
     range(2, 20),
     range(3, 20)
 ]
-non_overlapping = find_non_overlapping_ranges(ranges)
+non_overlapping = _find_non_overlapping_ranges(ranges)
 assert non_overlapping == [
     range(1, 20)
 ]
@@ -54,7 +53,7 @@ ranges = [
     range(5, 10),
     range(10, 15)
 ]
-non_overlapping = find_non_overlapping_ranges(ranges)
+non_overlapping = _find_non_overlapping_ranges(ranges)
 assert non_overlapping == [
     range(1, 15)
 ]
@@ -64,7 +63,7 @@ ranges = [
     range(6, 10),
     range(11, 15)
 ]
-non_overlapping = find_non_overlapping_ranges(ranges)
+non_overlapping = _find_non_overlapping_ranges(ranges)
 assert non_overlapping == [
     range(1,5),
     range(6, 10),
@@ -72,8 +71,20 @@ assert non_overlapping == [
 ]
 
 ranges = [
-    range(0, 10),
-    range(1, 9),
+    range(12693815481656, 17468032426995),
+    range(12693815481656, 12693815481657)
+] 
+ranges = sorted(ranges, key=lambda r: r.start)
+non_overlapping = _find_non_overlapping_ranges(ranges)
+assert non_overlapping == [
+    range(12693815481656, 17468032426995),
 ]
-non_overlapping = find_non_overlapping_ranges(ranges)
-print(non_overlapping)
+
+ranges = [
+    range(12693815481656, 12693815481657),
+    range(12693815481656, 17468032426995)
+] 
+non_overlapping = _find_non_overlapping_ranges(ranges)
+assert non_overlapping == [
+    range(12693815481656, 17468032426995)
+]

@@ -12,7 +12,16 @@ with open("input.txt", "r") as input:
         ]
 
 
-def get_fresh_ingredients_in_stock(ingredients, ranges) -> list[int]:
+def get_fresh_ingredients_in_stock(ingredients: list[int], ranges: list[range]) -> list[int]:
+    """Find all ingredients (numbers) which are present in any range of ingredients (numbers) 
+
+        Args:
+            ingredients: a list of ingredients for which to check presence in ranges
+            ranges: a list of ranges of ingredients in which to check the occurence of ingredients.
+
+        Returns:
+            A list of ingredients which are present in the passed ranges of ingredients. 
+    """
     fresh_ingredients = [
         ingredient for ingredient in ingredients if
         any(ingredient in r for r in ranges)
@@ -21,27 +30,47 @@ def get_fresh_ingredients_in_stock(ingredients, ranges) -> list[int]:
     return fresh_ingredients
 
 
-def find_non_overlapping_ranges(ranges) -> list[range]:
+def _find_non_overlapping_ranges(ranges: list[range], start_index=0) -> list[range]:
+    """Takes a list of ranges as input and merges all overlapping ranges
+    returning a list of ranges where each number in the original list of ranges
+    is only in exactly one range.
 
-    # TODO: when we have completeled an index completely we do not have to go over it again
+    The function expects the list of ranges which is being passed to be sorted based on
+    range.start. The logic in the function relies on this.
 
-    for index, current_range in enumerate(ranges[0:-1]):
+    Args:
+        ranges: a list of ranges sorted on range start, allowing ranges to overlap.
+
+    Returns: a list of ranges where all the overlapping ranges have been merged.
+    """
+
+    for index in range(start_index, len(ranges)-1):
+        current_range = ranges[index]
         next_range = ranges[index+1]
-        if next_range.start > current_range.start and next_range.stop < current_range.stop: # next range is completely included in this range, remove it
-            return find_non_overlapping_ranges(ranges[0 : index+1] + ranges[index+2:])
+        if next_range.start >= current_range.start and next_range.stop <= current_range.stop: # next range is completely included in this range, remove it
+            return _find_non_overlapping_ranges(start_index=index, ranges=ranges[0 : index+1] + ranges[index+2:])
         elif next_range.start > current_range.stop: # next range is completely outside of the current range, no modification needed
             continue
         elif next_range.start <= current_range.stop: # partially overlapping, combine ranges
             new_range = range(ranges[index].start, ranges[index+1].stop)
-            return find_non_overlapping_ranges(ranges[:index] + [new_range] + ranges[index+2:])
+            return _find_non_overlapping_ranges(start_index=index, ranges=ranges[:index] + [new_range] + ranges[index+2:])
 
     return ranges
 
 
 def get_number_of_fresh_ingredients(ranges: list[range]) -> int:
+    """For a list of ranges of ingredients,
+    find the number of unique ingredients.
+
+    Args:
+        ranges: list of ranges of consecutive ingredient IDs.
+
+    Returns: Total number of unique ingredients in ranges. 
+    """
+
     # find the non overlapping ranges
     ranges = sorted(ranges, key=lambda r: r.start)
-    non_overlapping_ranges = find_non_overlapping_ranges(ranges)
+    non_overlapping_ranges = _find_non_overlapping_ranges(ranges)
 
     # need to find overlapping ranges first
     total_of_fresh_ingredients = 0
@@ -53,14 +82,11 @@ def get_number_of_fresh_ingredients(ranges: list[range]) -> int:
 
     return total_of_fresh_ingredients
 
-if __name__ == "__main__":
-    # fresh_ingredients = get_fresh_ingredients_in_stock(ingredients=ingredients,
-    #                                                     ranges=ranges)
-    # print(fresh_ingredients)
-    # print("number_of_fresh_ingredients = ", len(fresh_ingredients))
-    all_fresh_ingredients: int = get_number_of_fresh_ingredients(ranges=ranges)
-    print(all_fresh_ingredients) # 330585940198605 -> too low
-    # probably there is something wrong with the non overlapping ranges logic.
-    # need to check what happens at the end of the iterations
-    # do we properly take into account beginning and end of ranges to overlap?
 
+if __name__ == "__main__":
+    fresh_ingredients = get_fresh_ingredients_in_stock(ingredients=ingredients,
+                                                        ranges=ranges)
+    print("number_of_fresh_ingredients = ", len(fresh_ingredients))
+
+    all_fresh_ingredients: int = get_number_of_fresh_ingredients(ranges=ranges)
+    print("total number of unique fresh ingredients = ", all_fresh_ingredients)
